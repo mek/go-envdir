@@ -49,8 +49,6 @@ func Read(dir string) ([]Entry, error) {
 // Entries add, replace, or remove variables. The result is sorted by name for
 // stable output.
 func Apply(base []string, entries []Entry) []string {
-
-	// Let's create an array for the current base
 	env := make(map[string]string, len(base))
 	for _, s := range base {
 		name, value, ok := strings.Cut(s, "=")
@@ -60,8 +58,6 @@ func Apply(base []string, entries []Entry) []string {
 		env[name] = value
 	}
 
-	// Unset needed entries from current env
-	// Set new values as needed.
 	for _, e := range entries {
 		if e.Unset {
 			delete(env, e.Name)
@@ -70,16 +66,12 @@ func Apply(base []string, entries []Entry) []string {
 		env[e.Name] = e.Value
 	}
 
-	// Get a list of the current variable names
-	// and sort them
 	names := make([]string, 0, len(env))
 	for name := range env {
 		names = append(names, name)
 	}
 	sort.Strings(names)
 
-	// Create a new env array for output
-	// using the requested entries.
 	out := make([]string, 0, len(names))
 	for _, name := range names {
 		out = append(out, name+"="+env[name])
@@ -93,29 +85,21 @@ func Apply(base []string, entries []Entry) []string {
 //
 // If argv is empty, Exec returns an error.
 func Exec(dir string, argv []string) error {
-
-	// bravely refuse to do nothing
 	if len(argv) == 0 {
 		return fmt.Errorf("exec: no command")
 	}
 
-	// read the entires
 	entries, err := Read(dir)
 	if err != nil {
 		return err
 	}
 
-	// Let's setup the child to run
 	cmd := exec.Command(argv[0], argv[1:]...)
-	// Let's get the new environmanet applied to the command
 	cmd.Env = Apply(os.Environ(), entries)
-	// Output the the current process
 	cmd.Stdin = os.Stdin
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 
-	// Let's do this, giving this process the return code of the
-	// command we run.
 	return cmd.Run()
 }
 
