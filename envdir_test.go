@@ -121,7 +121,6 @@ func TestExecNoCommand(t *testing.T) {
 }
 
 // writeFile writes one test file into dir.
-// Tests deserve small conveniences too.
 func writeFile(t *testing.T, dir, name, contents string) {
 	t.Helper()
 
